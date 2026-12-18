@@ -11,6 +11,12 @@ import type { EngineConfig } from './config.js';
 export function storefront(config: Pick<EngineConfig, 'price' | 'network'>, migratePath: string): string {
   const testnet = config.network === 'stellar:testnet';
   const price = config.price.startsWith('$') ? config.price : `$${config.price}`;
+  // The buyer side of 402 Found: a wallet where a person sets an agent's spending rules in
+  // plain words and the agent pays this shop. Override with WALLET_URL; empty hides the card.
+  const walletUrl = process.env.WALLET_URL ?? 'https://402found-wallet.vercel.app';
+  const walletCard = walletUrl
+    ? `<div class="try"><b>No x402 agent yet?</b><span>Try the buyer side: the 402 Found receipts wallet. Write your agent's spending rules in plain words, then let it pay this shop and keep a receipt.</span><a href="${walletUrl}">Open the wallet &rarr;</a></div>`
+    : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -89,6 +95,10 @@ export function storefront(config: Pick<EngineConfig, 'price' | 'network'>, migr
   pre .c { color: #f7c96b; text-shadow: 0 0 10px rgba(247, 201, 107, 0.6); }
 
   .fine { margin-top: 24px; color: var(--sub); font-size: 13px; }
+  .try { max-width: 540px; margin: 22px auto 0; padding: 14px 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: rgba(255,255,255,.05); text-align: left; font-size: 14px; }
+  .try b { display: block; margin-bottom: 4px; }
+  .try span { display: block; color: var(--sub); }
+  .try a { display: inline-block; margin-top: 10px; font-weight: 600; }
   a { color: #9fb0ff; text-decoration: none; border-bottom: 1px solid rgba(159, 176, 255, 0.4); }
   a:hover { color: #ffe7a6; border-bottom-color: rgba(255, 231, 166, 0.7); }
   .bos { display: flex; justify-content: center; align-items: center; gap: 7px; margin: 20px 0 0; color: var(--sub); font-size: 12px; }
@@ -118,6 +128,7 @@ export function storefront(config: Pick<EngineConfig, 'price' | 'network'>, migr
   </ol>
   <pre>curl -i -X POST ${migratePath} -H 'content-type: application/json' -d '{"repoUrl":"https://github.com/owner/repo"}'
 <span class="c"># HTTP/1.1 402 Payment Required</span></pre>
+  ${walletCard}
   <p class="fine">${testnet ? 'Test network, test money only. ' : ''}Code: <a href="https://github.com/Chinyereee/x402-Agent">github.com/Chinyereee/x402-Agent</a></p>
   <p class="bos">Built on <img src="/assets/stellar-logo-white.png" alt="Stellar"></p>
   <p class="notice">“Stellar” is a trademark of the Stellar Development Foundation. All rights reserved. This is independent software, not affiliated with, sponsored or endorsed by the Stellar Development Foundation.</p>
